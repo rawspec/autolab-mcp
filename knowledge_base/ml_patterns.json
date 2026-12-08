@@ -1,0 +1,162 @@
+[
+  {
+    "id": "nlp_char_word_ngrams",
+    "domain": "nlp",
+    "title": "Char + Word N-grams в TF-IDF / Char & Word N-grams",
+    "tags": ["nlp", "tfidf", "ngrams", "typos", "russian", "f1_macro"],
+    "description": "Комбинация word n-grams (1, 2) и char_wb n-grams (3, 5) через FeatureUnion повышает устойчивость к опечаткам, морфологии русского языка и редким словам.",
+    "code_hint": "FeatureUnion([('word', TfidfVectorizer(ngram_range=(1, 2))), ('char', TfidfVectorizer(analyzer='char_wb', ngram_range=(3, 5)))])"
+  },
+  {
+    "id": "class_weight_balanced",
+    "domain": "general",
+    "title": "Балансировка классов / Class Weight Balanced",
+    "tags": ["imbalance", "f1_macro", "roc_auc", "classification"],
+    "description": "Использование class_weight='balanced' в LogisticRegression, LinearSVC, RandomForest или LightGBM заставляет модель сильнее штрафовать ошибки на редких классах, что критично для f1_macro.",
+    "code_hint": "LogisticRegression(class_weight='balanced', max_iter=1000)"
+  },
+  {
+    "id": "nlp_linear_svc_calibrated",
+    "domain": "nlp",
+    "title": "LinearSVC / SGDClassifier с калибровкой для текстов",
+    "tags": ["nlp", "svm", "linear", "text", "f1_macro"],
+    "description": "LinearSVC или LogisticRegression с подбором C (0.5, 1.0, 2.0, 5.0) часто превосходят деревья на разреженных TF-IDF матрицах.",
+    "code_hint": "LogisticRegression(C=2.0, class_weight='balanced', solver='lbfgs', max_iter=1000)"
+  },
+  {
+    "id": "nlp_sublinear_tf",
+    "domain": "nlp",
+    "title": "Сублинейное масштабирование TF / Sublinear TF scaling",
+    "tags": ["nlp", "tfidf", "preprocessing"],
+    "description": "Параметр sublinear_tf=True в TfidfVectorizer заменяет частоту слова tf на 1 + log(tf), снижая влияние слишком частых слов в длинных обращениях.",
+    "code_hint": "TfidfVectorizer(sublinear_tf=True, min_df=2, max_df=0.95)"
+  },
+  {
+    "id": "nlp_text_cleaning_ru",
+    "domain": "nlp",
+    "title": "Нормализация русского текста / Russian Text Normalization",
+    "tags": ["nlp", "russian", "preprocessing", "regex"],
+    "description": "Приведение к нижнему регистру, замена 'ё' на 'е', удаление лишних пробелов и сохранение знаков вопроса/восклицания улучшают качество классификации обращений.",
+    "code_hint": "text.lower().replace('ё', 'е')"
+  },
+  {
+    "id": "nlp_meta_features",
+    "domain": "nlp",
+    "title": "Мета-признаки текста / Text Length & Punctuation Features",
+    "tags": ["nlp", "feature_engineering", "spam", "support"],
+    "description": "Длина текста, количество цифр, заглавных букв, восклицательных знаков и URL-паттернов помогают отделять спам и срочные инциденты от обычных запросов.",
+    "code_hint": "len(text), sum(c.isdigit() for c in text), text.count('!')"
+  },
+  {
+    "id": "tabular_lgbm_baseline",
+    "domain": "tabular",
+    "title": "LightGBM для табличных данных / LightGBM Classifier",
+    "tags": ["tabular", "lightgbm", "boosting", "roc_auc", "credit_scoring"],
+    "description": "LGBMClassifier с n_estimators=200-500, learning_rate=0.05 и num_leaves=31 отлично работает с пропусками и нелинейными зависимостями в кредитном скоринге.",
+    "code_hint": "LGBMClassifier(n_estimators=300, learning_rate=0.05, num_leaves=31, class_weight='balanced', random_state=42, verbose=-1)"
+  },
+  {
+    "id": "tabular_avoid_leakage_pipeline",
+    "domain": "tabular",
+    "title": "Предотвращение Data Leakage через Pipeline",
+    "tags": ["leakage", "pipeline", "scaling", "imputation", "cv"],
+    "description": "Все трансформеры (SimpleImputer, StandardScaler, OneHotEncoder, TfidfVectorizer) должны обучаться строго внутри sklearn.pipeline.Pipeline только на train-фолде.",
+    "code_hint": "Pipeline([('prep', ColumnTransformer(...)), ('clf', LGBMClassifier(...))])"
+  },
+  {
+    "id": "tabular_log_skewed",
+    "domain": "tabular",
+    "title": "Логарифмирование скошенных признаков / Log1p Transform",
+    "tags": ["tabular", "outliers", "skewed", "income", "credit_scoring"],
+    "description": "Финансовые признаки (доход, сумма кредита, задолженность) имеют тяжёлые хвосты и выбросы; np.log1p(np.clip(x, 0, None)) стабилизирует линейные модели и нейросети.",
+    "code_hint": "FunctionTransformer(lambda X: np.log1p(np.clip(X, 0, None)))"
+  },
+  {
+    "id": "tabular_clip_outliers",
+    "domain": "tabular",
+    "title": "Винзоризация выбросов / Outlier Clipping",
+    "tags": ["tabular", "outliers", "preprocessing", "roc_auc"],
+    "description": "Ограничение числовых признаков по 1-му и 99-му перцентилю (fit на train!) защищает модели от экстремальных выбросов.",
+    "code_hint": "np.clip(X, lower_q, upper_q)"
+  },
+  {
+    "id": "tabular_missing_indicator",
+    "domain": "tabular",
+    "title": "Индикаторы пропусков / Missingness Indicators",
+    "tags": ["tabular", "missing", "imputation", "credit_scoring"],
+    "description": "В кредитном скоринге сам факт пропуска значения (например, дохода) несёт сигнал. SimpleImputer(strategy='median', add_indicator=True) сохраняет эту информацию.",
+    "code_hint": "SimpleImputer(strategy='median', add_indicator=True)"
+  },
+  {
+    "id": "tabular_ratios",
+    "domain": "tabular",
+    "title": "Доменные отношения / Financial Ratio Features",
+    "tags": ["tabular", "feature_engineering", "credit_scoring", "roc_auc"],
+    "description": "Создание отношений вроде debt_to_income = debt / (income + 1) и loan_to_income = loan_amount / (income + 1) часто даёт наибольший прирост ROC-AUC.",
+    "code_hint": "df['debt_to_income'] = df['debt'] / (df['income'].clip(lower=0) + 1.0)"
+  },
+  {
+    "id": "tabular_ohe_unknown",
+    "domain": "tabular",
+    "title": "Безопасный OneHotEncoder / Handle Unknown Categories",
+    "tags": ["tabular", "categorical", "encoding"],
+    "description": "OneHotEncoder(handle_unknown='ignore', sparse_output=False) предотвращает падение на редких категориях в тестовой выборке.",
+    "code_hint": "OneHotEncoder(handle_unknown='ignore', sparse_output=False)"
+  },
+  {
+    "id": "threshold_tuning",
+    "domain": "general",
+    "title": "Подбор порога классификации / Threshold Tuning",
+    "tags": ["threshold", "f1_macro", "imbalance", "postprocessing"],
+    "description": "Для F1-метрики стандартный порог 0.5 на дисбалансных данных неоптимален. Подбор порога на OOF-предсказаниях повышает F1 без переобучения модели.",
+    "code_hint": "best_t = max(thresholds, key=lambda t: f1_score(y_val, probs >= t))"
+  },
+  {
+    "id": "stratified_cv",
+    "domain": "general",
+    "title": "Стратифицированная кросс-валидация / StratifiedKFold",
+    "tags": ["cv", "validation", "imbalance"],
+    "description": "StratifiedKFold(n_splits=5, shuffle=True, random_state=42) сохраняет долю редких классов в каждом фолде и даёт надёжную оценку.",
+    "code_hint": "StratifiedKFold(n_splits=5, shuffle=True, random_state=42)"
+  },
+  {
+    "id": "soft_voting_ensemble",
+    "domain": "general",
+    "title": "Ансамбль разнородных моделей / Soft Voting Ensemble",
+    "tags": ["ensemble", "voting", "roc_auc", "f1_macro"],
+    "description": "Усреднение вероятностей (VotingClassifier(voting='soft')) линейной модели и градиентного бустинга или случайного леса снижает дисперсию и повышает ROC-AUC.",
+    "code_hint": "VotingClassifier([('lr', lr_pipe), ('lgbm', lgbm_pipe)], voting='soft')"
+  },
+  {
+    "id": "regularization_lgbm",
+    "domain": "tabular",
+    "title": "Регуляризация LightGBM / L1 & L2 Regularization",
+    "tags": ["lightgbm", "regularization", "overfitting"],
+    "description": "Увеличение min_child_samples (20-50), subsample=0.8, colsample_bytree=0.8 и reg_alpha/reg_lambda снижает переобучение на небольших табличных датасетах (1500 строк).",
+    "code_hint": "LGBMClassifier(min_child_samples=30, subsample=0.8, colsample_bytree=0.8, reg_lambda=1.0)"
+  },
+  {
+    "id": "nlp_ridge_or_multinomial_nb",
+    "domain": "nlp",
+    "title": "ComplementNB для несбалансированных текстов",
+    "tags": ["nlp", "naive_bayes", "imbalance", "text"],
+    "description": "ComplementNB специально разработан для несбалансированных текстовых датасетов и отлично дополняет LogisticRegression в ансамбле.",
+    "code_hint": "ComplementNB(alpha=0.5)"
+  },
+  {
+    "id": "target_encoding_safe",
+    "domain": "tabular",
+    "title": "Сглаженный Target Encoding / Smoothed Target Encoding",
+    "tags": ["tabular", "categorical", "target_encoding", "leakage"],
+    "description": "TargetEncoder из sklearn.preprocessing (с встроенным кросс-фитингом) безопасно кодирует высококардинальные категории без утечки таргета.",
+    "code_hint": "TargetEncoder(smooth='auto', cv=5, random_state=42)"
+  },
+  {
+    "id": "calibration_isotonic",
+    "domain": "general",
+    "title": "Калибровка вероятностей / CalibratedClassifierCV",
+    "tags": ["calibration", "probabilities", "roc_auc", "ensemble"],
+    "description": "CalibratedClassifierCV выравнивает вероятности моделей вроде LinearSVC или RandomForest перед ансамблированием.",
+    "code_hint": "CalibratedClassifierCV(LinearSVC(class_weight='balanced'), cv=3)"
+  }
+]

@@ -1,0 +1,16 @@
+services:
+  autolab-ui:
+    build: .
+    ports:
+      - "127.0.0.1:8501:8501"
+    environment:
+      MOCK_MODE: "true"
+      FAST_MODE: "true"
+      AUTOLAB_DEMO_ONLY: "true"
+    volumes:
+      - ./artifacts:/app/artifacts
+
+  autolab-tests:
+    profiles: ["test"]
+    build: .
+    command: python -m pytest -v

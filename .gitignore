@@ -1,0 +1,17 @@
+# Секреты и окружение
+.env
+
+# Python и тесты
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+
+# Временные файлы трекера и чекпоинты обучения
+artifacts/*.db
+checkpoints/
+artifacts/runs/
+artifacts/*.db-*
+/pytest-of-*/
+/autolab-*/

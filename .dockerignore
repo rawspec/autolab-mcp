@@ -1,0 +1,10 @@
+.git
+.env
+.venv
+venv
+artifacts
+checkpoints
+**/__pycache__
+.pytest_cache
+pytest-of-*
+autolab-*
